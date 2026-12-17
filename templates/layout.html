@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Examination Management Portal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark no-print">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="{{ url_for('auth.home') }}">EMP Portal</a>
+        <div class="navbar-nav me-auto flex-row flex-wrap gap-2">
+            {% if g.account %}
+                {% if g.account['role'] == 'admin' %}
+                    <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                    <a class="nav-link" href="{{ url_for('admin.courses') }}">Courses</a>
+                    <a class="nav-link" href="{{ url_for('admin.examinations') }}">Examinations</a>
+                    <a class="nav-link" href="{{ url_for('admin.examiners') }}">Examiners</a>
+                    <a class="nav-link" href="{{ url_for('admin.students') }}">Students</a>
+                    <a class="nav-link" href="{{ url_for('admin.slots') }}">Slots</a>
+                    <a class="nav-link" href="{{ url_for('admin.bookings') }}">Bookings</a>
+                    <a class="nav-link" href="{{ url_for('admin.search') }}">Search</a>
+                    <a class="nav-link" href="{{ url_for('admin.reports') }}">Reports</a>
+                {% elif g.account['role'] == 'examiner' and g.examiner_profile and g.examiner_profile['approval_status'] == 'Approved' %}
+                    <a class="nav-link" href="{{ url_for('examiner.dashboard') }}">Dashboard</a>
+                    <a class="nav-link" href="{{ url_for('examiner.assigned_examinations') }}">Assigned Exams</a>
+                    <a class="nav-link" href="{{ url_for('examiner.slots') }}">My Slots</a>
+                    <a class="nav-link" href="{{ url_for('examiner.booked_students') }}">Booked Students</a>
+                {% elif g.account['role'] == 'student' %}
+                    <a class="nav-link" href="{{ url_for('student.dashboard') }}">Dashboard</a>
+                    <a class="nav-link" href="{{ url_for('student.examinations') }}">Examinations</a>
+                    <a class="nav-link" href="{{ url_for('student.bookings') }}">My Bookings</a>
+                    <a class="nav-link" href="{{ url_for('student.results') }}">Results</a>
+                    <a class="nav-link" href="{{ url_for('student.profile') }}">Profile</a>
+                {% endif %}
+            {% else %}
+                <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                <a class="nav-link" href="{{ url_for('auth.register_student') }}">Student Register</a>
+                <a class="nav-link" href="{{ url_for('auth.register_examiner') }}">Examiner Register</a>
+            {% endif %}
+        </div>
+        {% if g.account %}
+            <div class="d-flex align-items-center gap-3 text-light small">
+                <span>{{ g.account['full_name'] }} <span class="badge bg-secondary text-uppercase">{{ g.account['role'] }}</span></span>
+                <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ category }} py-2" role="alert">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="border-top bg-white py-3 text-center text-muted small no-print">
+    Examination Management Portal (EMP) &mdash; Flask, Jinja2, Bootstrap &amp; SQLite
+</footer>
+</body>
+</html>

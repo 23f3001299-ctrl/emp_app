@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block title %}Examinations - Student{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Examinations</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by exam name or course...">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select form-select-sm" name="course_id">
+            <option value="">All Courses</option>
+            {% for c in courses %}
+                <option value="{{ c.id }}" {{ 'selected' if course_id == c.id else '' }}>{{ c.code }} - {{ c.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select form-select-sm" name="exam_type">
+            <option value="">All Types</option>
+            {% for t in ['Viva', 'Practical', 'Project Demo', 'Assessment'] %}
+                <option value="{{ t }}" {{ 'selected' if exam_type == t else '' }}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select form-select-sm" name="status">
+            <option value="">All Statuses</option>
+            {% for st in ['Booking Open', 'Slot Creation', 'Closed', 'Completed'] %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st else '' }}>{{ st }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Go</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Type</th>
+                    <th>Booking Window</th>
+                    <th>Open Slots</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ex in examinations %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ ex.title }}</div>
+                        <div class="small text-muted">{{ ex.course_code }} - {{ ex.course_title }}</div>
+                    </td>
+                    <td>{{ ex.exam_type }}</td>
+                    <td class="small">{{ ex.booking_start|fmt_dt }}<br>to {{ ex.booking_end|fmt_dt }}</td>
+                    <td>{{ ex.open_slot_count }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if ex.status == 'Booking Open' else 'bg-secondary' }}">{{ ex.status }}</span>
+                        {% if ex.my_booking_id %}
+                            <span class="badge bg-info text-dark">Booked</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('student.exam_slots', exam_id=ex.id) }}" class="btn btn-primary btn-sm">View Slots</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No matching examinations found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

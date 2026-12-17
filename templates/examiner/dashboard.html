@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% block title %}Examiner Dashboard - EMP{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Examiner Dashboard</h1>
+    <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-primary btn-sm">+ Create Slot</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="small text-muted">Assigned Exams</div>
+            <div class="h4 fw-bold mb-0">{{ assigned_exams|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="small text-muted">Created Slots</div>
+            <div class="h4 fw-bold mb-0">{{ slot_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="small text-muted">Booked Students</div>
+            <div class="h4 fw-bold mb-0">{{ booked_students_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card p-3">
+            <div class="small text-muted">Pending Evaluations</div>
+            <div class="h4 fw-bold mb-0">{{ pending_evals_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Assigned Examinations</span>
+                <a href="{{ url_for('examiner.assigned_examinations') }}" class="small">View details</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for ex in assigned_exams %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ ex.title }}</div>
+                            <div class="small text-muted">{{ ex.course_code }} &middot; {{ ex.exam_type }}</div>
+                        </div>
+                        <span class="badge bg-secondary">{{ ex.status }}</span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item text-muted small">No examinations assigned yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Booked Students</span>
+                <a href="{{ url_for('examiner.booked_students') }}" class="small">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Examination</th>
+                            <th>Schedule</th>
+                            <th class="text-end">Evaluation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in upcoming_bookings %}
+                        <tr>
+                            <td>
+                                <div>{{ b.student_name }}</div>
+                                <div class="small text-muted">{{ b.roll_number }}</div>
+                            </td>
+                            <td>{{ b.exam_title }}</td>
+                            <td class="small">{{ b.slot_date }} {{ b.start_time }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('examiner.evaluate_booking', booking_id=b.id) }}" class="btn btn-sm {{ 'btn-outline-secondary' if b.evaluation_id else 'btn-primary' }}">
+                                    {{ 'Update Marks' if b.evaluation_id else 'Evaluate' }}
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No students booked yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

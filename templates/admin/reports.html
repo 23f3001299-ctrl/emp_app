@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block title %}Examination Reports - Admin{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Examination Statistics &amp; Workload</h1>
+
+<div class="card mb-4">
+    <div class="card-header bg-white fw-semibold">Examination Slot Occupancy &amp; Evaluation Progress</div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Status</th>
+                    <th>Slots</th>
+                    <th>Bookings / Capacity</th>
+                    <th>Evaluated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in exam_stats %}
+                {% set pct = ((row.active_bookings / row.total_capacity) * 100)|round|int if row.total_capacity > 0 else 0 %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ row.title }}</div>
+                        <div class="small text-muted">{{ row.course_code }}</div>
+                    </td>
+                    <td><span class="badge bg-secondary">{{ row.status }}</span></td>
+                    <td>{{ row.total_slots }}</td>
+                    <td style="min-width: 200px;">
+                        <div class="small mb-1">{{ row.active_bookings }} / {{ row.total_capacity }} ({{ pct }}%)</div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" style="width: {{ pct }}%;"></div>
+                        </div>
+                    </td>
+                    <td>{{ row.completed_evals }} / {{ row.active_bookings }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No examinations available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-semibold">Examiner Workload Summary</div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Examiner</th>
+                    <th>Department</th>
+                    <th>Slots Created</th>
+                    <th>Booked Students</th>
+                    <th>Evaluated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in examiner_workload %}
+                <tr>
+                    <td>{{ w.full_name }} ({{ w.employee_code }})</td>
+                    <td>{{ w.department }}</td>
+                    <td>{{ w.slot_count }}</td>
+                    <td>{{ w.student_count }}</td>
+                    <td>{{ w.evaluated_count }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No approved examiners found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

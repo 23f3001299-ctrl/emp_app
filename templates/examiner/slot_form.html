@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}{{ 'Edit Slot' if slot else 'Create Slot' }} - Examiner{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">{{ 'Update Examination Slot' if slot else 'Create Examination Slot' }}</div>
+            <div class="card-body">
+                {% if not slot and not open_exams %}
+                    <p class="text-muted mb-3">
+                        None of your assigned examinations are currently in an active slot creation window.
+                    </p>
+                    <a href="{{ url_for('examiner.assigned_examinations') }}" class="btn btn-outline-secondary btn-sm">View Assigned Exams</a>
+                {% else %}
+                <form method="post">
+                    {% if not slot %}
+                    <div class="mb-3">
+                        <label class="form-label">Examination *</label>
+                        <select class="form-select" name="examination_id" required>
+                            <option value="">Select examination...</option>
+                            {% for ex in open_exams %}
+                                <option value="{{ ex.id }}" {{ 'selected' if preselect_exam_id == ex.id else '' }}>
+                                    {{ ex.course_code }} - {{ ex.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label class="form-label">Examination</label>
+                        <input type="text" class="form-control" value="{{ slot.exam_title }}" disabled>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label">Date *</label>
+                        <input type="date" class="form-control" name="slot_date" value="{{ slot.slot_date if slot else '' }}" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Start Time *</label>
+                            <input type="time" class="form-control" name="start_time" value="{{ slot.start_time if slot else '' }}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">End Time *</label>
+                            <input type="time" class="form-control" name="end_time" value="{{ slot.end_time if slot else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-7">
+                            <label class="form-label">Venue / Room</label>
+                            <input type="text" class="form-control" name="venue" value="{{ slot.venue if slot else 'Room 101' }}">
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label">Max Capacity *</label>
+                            <input type="number" class="form-control" name="max_capacity" min="1" value="{{ slot.max_capacity if slot else 5 }}" required>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('examiner.slots') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">{{ 'Update Slot' if slot else 'Create Slot' }}</button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

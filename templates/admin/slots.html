@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block title %}All Slots - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">All Examination Slots</h1>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <select class="form-select form-select-sm" name="exam_id">
+            <option value="">All Examinations</option>
+            {% for ex in examinations %}
+                <option value="{{ ex.id }}" {{ 'selected' if selected_exam_id == ex.id else '' }}>{{ ex.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Filter</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Examination</th>
+                    <th>Date &amp; Time</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                    <th>Assigned Examiner / Reassign</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sl in slots %}
+                <tr>
+                    <td>{{ sl.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ sl.exam_title }}</div>
+                        <div class="small text-muted">{{ sl.course_code }} &middot; {{ sl.venue }}</div>
+                    </td>
+                    <td class="small">{{ sl.slot_date }}<br>{{ sl.start_time }} - {{ sl.end_time }}</td>
+                    <td>{{ sl.available_seats }} / {{ sl.max_capacity }}</td>
+                    <td><span class="badge bg-secondary">{{ sl.status }}</span></td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.reassign_slot_examiner', slot_id=sl.id) }}" class="d-flex gap-1">
+                            <select name="examiner_id" class="form-select form-select-sm">
+                                {% for ex in approved_examiners %}
+                                    <option value="{{ ex.id }}" {{ 'selected' if ex.id == sl.examiner_id else '' }}>
+                                        {{ ex.full_name }} ({{ ex.employee_code }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No examination slots found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

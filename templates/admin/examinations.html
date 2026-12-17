@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}Examinations - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Examinations</h1>
+    <a href="{{ url_for('admin.create_examination') }}" class="btn btn-primary btn-sm">+ Create Examination</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by exam name, ID, or course code...">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select form-select-sm" name="status">
+            <option value="">All Statuses</option>
+            {% for st in ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed'] %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st else '' }}>{{ st }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Filter</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Examination</th>
+                    <th>Type</th>
+                    <th>Max Marks</th>
+                    <th>Status</th>
+                    <th>Slots / Rubrics</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ex in examinations %}
+                <tr>
+                    <td>{{ ex.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ ex.title }}</div>
+                        <div class="small text-muted">{{ ex.course_code }} - {{ ex.course_title }}</div>
+                    </td>
+                    <td>{{ ex.exam_type }}</td>
+                    <td>{{ ex.max_marks }}</td>
+                    <td>
+                        <span class="badge bg-secondary">{{ ex.status }}</span>
+                        {% if ex.results_published %}
+                            <span class="badge bg-success">Published</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">{{ ex.slot_count }} slots / {{ ex.rubric_count }} rubrics</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.examination_detail', exam_id=ex.id) }}" class="btn btn-primary btn-sm">Manage</a>
+                        <a href="{{ url_for('admin.edit_examination', exam_id=ex.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                        <form method="post" action="{{ url_for('admin.delete_examination', exam_id=ex.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No examinations found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

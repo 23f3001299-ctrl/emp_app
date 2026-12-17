@@ -1,0 +1,173 @@
+{% extends "layout.html" %}
+{% block title %}{{ exam.title }} - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">{{ exam.title }}</h1>
+        <div class="text-muted small">
+            {{ exam.course_code }} - {{ exam.course_title }} | {{ exam.exam_type }} | {{ exam.duration_minutes }} mins | Max Marks: {{ exam.max_marks }}
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-outline-secondary btn-sm">Edit Details</a>
+        <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-dark btn-sm">Back</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div><strong>Status:</strong> <span class="badge bg-primary">{{ exam.status }}</span></div>
+            <div class="small text-muted mt-1">
+                Slot Creation: {{ exam.slot_creation_start|fmt_dt }} to {{ exam.slot_creation_end|fmt_dt }}<br>
+                Student Booking: {{ exam.booking_start|fmt_dt }} to {{ exam.booking_end|fmt_dt }}
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% for target, label, cls in [
+                ('Slot Creation', 'Open Slot Creation', 'btn-outline-primary'),
+                ('Booking Open', 'Open Student Booking', 'btn-success'),
+                ('Closed', 'Close Booking', 'btn-warning'),
+                ('Completed', 'Mark Completed', 'btn-dark')
+            ] %}
+                <form method="post" action="{{ url_for('admin.update_exam_status', exam_id=exam.id) }}" class="d-inline">
+                    <input type="hidden" name="status" value="{{ target }}">
+                    <button type="submit" class="btn {{ cls }} btn-sm" {{ 'disabled' if exam.status == target else '' }}>{{ label }}</button>
+                </form>
+            {% endfor %}
+            <form method="post" action="{{ url_for('admin.toggle_results', exam_id=exam.id) }}" class="d-inline">
+                <button type="submit" class="btn {{ 'btn-outline-danger' if exam.results_published else 'btn-outline-success' }} btn-sm">
+                    {{ 'Unpublish Results' if exam.results_published else 'Publish Results' }}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Assigned Examiners</div>
+            <div class="card-body">
+                {% if available_examiners %}
+                <form method="post" action="{{ url_for('admin.assign_examiner', exam_id=exam.id) }}" class="d-flex gap-2 mb-3">
+                    <select class="form-select form-select-sm" name="examiner_id" required>
+                        <option value="">Select examiner...</option>
+                        {% for e in available_examiners %}
+                            <option value="{{ e.id }}">{{ e.full_name }} ({{ e.employee_code }})</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+                </form>
+                {% endif %}
+                <ul class="list-group list-group-flush">
+                    {% for e in assigned_examiners %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ e.full_name }}</div>
+                            <div class="small text-muted">{{ e.employee_code }} &middot; {{ e.department }}</div>
+                        </div>
+                        <form method="post" action="{{ url_for('admin.remove_assigned_examiner', exam_id=exam.id, examiner_id=e.id) }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item px-0 text-muted small">No examiners assigned yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Examination Rubrics</span>
+                <span class="small text-muted">Criteria Total: {{ rubric_total }} / {{ exam.max_marks }}</span>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.add_rubric', exam_id=exam.id) }}" class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control form-control-sm" name="criterion_name" placeholder="Criterion Name *" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.5" min="0.5" class="form-control form-control-sm" name="max_marks" placeholder="Marks *" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.5" min="0" class="form-control form-control-sm" name="weightage" placeholder="Wt %">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" class="form-control form-control-sm" name="description" placeholder="Notes">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                    </div>
+                </form>
+
+                <table class="table table-sm mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Criterion</th>
+                            <th>Max Marks</th>
+                            <th>Weightage</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in rubrics %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ r.criterion_name }}</div>
+                                {% if r.description %}<div class="small text-muted">{{ r.description }}</div>{% endif %}
+                            </td>
+                            <td>{{ r.max_marks }}</td>
+                            <td>{{ r.weightage }}%</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.edit_rubric', rubric_id=r.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                <form method="post" action="{{ url_for('admin.delete_rubric', rubric_id=r.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-muted small text-center py-3">No rubric criteria defined yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-semibold">Created Slots ({{ slots|length }})</div>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Examiner</th>
+                    <th>Date &amp; Time</th>
+                    <th>Venue</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sl in slots %}
+                <tr>
+                    <td>{{ sl.id }}</td>
+                    <td>{{ sl.examiner_name }} ({{ sl.employee_code }})</td>
+                    <td>{{ sl.slot_date }} | {{ sl.start_time }} - {{ sl.end_time }}</td>
+                    <td>{{ sl.venue }}</td>
+                    <td>{{ sl.available_seats }} / {{ sl.max_capacity }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ sl.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-3">No slots created for this examination yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% block title %}Slots - {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">{{ exam.course_code }} - {{ exam.title }}</h1>
+        <div class="small text-muted">
+            {{ exam.exam_type }} &middot; {{ exam.duration_minutes }} mins &middot; Max Marks: {{ exam.max_marks }} &middot;
+            Booking Window: {{ exam.booking_start|fmt_dt }} to {{ exam.booking_end|fmt_dt }}
+        </div>
+    </div>
+    <a href="{{ url_for('student.examinations') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+
+{% if exam.instructions %}
+<div class="alert alert-light border small mb-3">
+    <strong>Instructions:</strong> {{ exam.instructions }}
+</div>
+{% endif %}
+
+{% if existing_booking %}
+<div class="alert alert-info py-2">
+    You already hold a booking for this examination ({{ existing_booking.slot_date }} {{ existing_booking.start_time }}-{{ existing_booking.end_time }}).
+    <a href="{{ url_for('student.bookings') }}" class="alert-link">Manage your bookings</a>.
+</div>
+{% elif not booking_open %}
+<div class="alert alert-warning py-2">{{ booking_reason }}</div>
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-header bg-white fw-semibold">Available Examination Slots</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Examiner</th>
+                    <th>Venue</th>
+                    <th>Seats Remaining</th>
+                    <th>Status</th>
+                    <th class="text-end">Book</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sl in slots %}
+                <tr>
+                    <td>{{ sl.slot_date }}<br><span class="small text-muted">{{ sl.start_time }} - {{ sl.end_time }}</span></td>
+                    <td>{{ sl.examiner_name }}<br><span class="small text-muted">{{ sl.department }}</span></td>
+                    <td>{{ sl.venue }}</td>
+                    <td>{{ sl.available_seats }} / {{ sl.max_capacity }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if sl.status == 'Available' else 'bg-secondary' }}">{{ sl.status }}</span>
+                    </td>
+                    <td class="text-end">
+                        {% if booking_open and not existing_booking and sl.status == 'Available' and sl.available_seats > 0 %}
+                        <form method="post" action="{{ url_for('student.book_slot', slot_id=sl.id) }}">
+                            <button type="submit" class="btn btn-primary btn-sm">Book Slot</button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted small">Unavailable</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No slots have been created for this examination yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if rubrics %}
+<div class="card">
+    <div class="card-header bg-white fw-semibold">Evaluation Rubric</div>
+    <ul class="list-group list-group-flush">
+        {% for r in rubrics %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <div class="fw-semibold">{{ r.criterion_name }}</div>
+                {% if r.description %}<div class="small text-muted">{{ r.description }}</div>{% endif %}
+            </div>
+            <span class="badge bg-light text-dark border">{{ r.max_marks }} Marks ({{ r.weightage }}%)</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

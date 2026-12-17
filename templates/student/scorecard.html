@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}Scorecard - {{ record.exam_title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="{{ url_for('student.results') }}" class="btn btn-outline-secondary btn-sm">Back to Results</a>
+    <a href="{{ url_for('student.download_scorecard', booking_id=record.booking_id) }}" class="btn btn-primary btn-sm">Download Scorecard (.txt)</a>
+</div>
+
+<div class="card mx-auto" style="max-width: 760px;">
+    <div class="card-header bg-white">
+        <h1 class="h5 fw-bold mb-0">Official Examination Scorecard</h1>
+        <div class="small text-muted">{{ record.course_code }} - {{ record.course_title }}</div>
+    </div>
+    <div class="card-body">
+        <div class="row g-2 small mb-3">
+            <div class="col-md-6"><strong>Student:</strong> {{ record.student_name }}</div>
+            <div class="col-md-6"><strong>Roll Number:</strong> {{ record.roll_number }}</div>
+            <div class="col-md-6"><strong>Program:</strong> {{ record.program }} (Sem {{ record.semester }})</div>
+            <div class="col-md-6"><strong>Examination:</strong> {{ record.exam_title }} ({{ record.exam_type }})</div>
+            <div class="col-md-6"><strong>Slot:</strong> {{ record.slot_date }} {{ record.start_time }}-{{ record.end_time }}</div>
+            <div class="col-md-6"><strong>Examiner:</strong> {{ record.examiner_name }}</div>
+        </div>
+
+        {% if scores %}
+        <table class="table table-sm table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Rubric Criterion</th>
+                    <th>Max Marks</th>
+                    <th>Marks Awarded</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in scores %}
+                <tr>
+                    <td>{{ s.criterion_name }}</td>
+                    <td>{{ s.max_marks }}</td>
+                    <td class="fw-semibold">{{ s.marks_awarded }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <div class="p-3 bg-light border rounded d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-semibold">Total Marks Obtained</span>
+            <span class="h5 fw-bold mb-0">{{ record.total_marks }} / {{ record.max_marks }}</span>
+        </div>
+
+        <div>
+            <div class="small fw-semibold">Examiner Remarks:</div>
+            <p class="small text-muted mb-0">{{ record.remarks or 'No remarks provided.' }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+{% block title %}Booked Students - Examiner{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Booked Students</h1>
+    {% if slot_filter %}
+        <a href="{{ url_for('examiner.booked_students') }}" class="btn btn-outline-secondary btn-sm">Show All Slots</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Examination</th>
+                    <th>Slot</th>
+                    <th>Booking Status</th>
+                    <th>Evaluation</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ b.student_name }}</div>
+                        <div class="small text-muted">{{ b.roll_number }} &middot; {{ b.program }}</div>
+                    </td>
+                    <td>
+                        <div>{{ b.exam_title }}</div>
+                        <div class="small text-muted">{{ b.course_code }}</div>
+                    </td>
+                    <td class="small">{{ b.slot_date }}<br>{{ b.start_time }} - {{ b.end_time }} ({{ b.venue }})</td>
+                    <td><span class="badge bg-light text-dark border">{{ b.status }}</span></td>
+                    <td>
+                        {% if b.evaluation_id %}
+                            <span class="fw-semibold">{{ b.total_marks }} / {{ b.max_marks }}</span>
+                        {% else %}
+                            <span class="text-muted small">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('examiner.evaluate_booking', booking_id=b.id) }}" class="btn btn-sm {{ 'btn-outline-secondary' if b.evaluation_id else 'btn-primary' }}">
+                            {{ 'Edit Evaluation' if b.evaluation_id else 'Evaluate' }}
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No students are currently booked into your slots.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

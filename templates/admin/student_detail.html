@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block title %}Student History - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 fw-bold mb-1">{{ student.full_name }}</h1>
+        <div class="small text-muted">
+            Roll: {{ student.roll_number }} &middot; {{ student.program }} (Sem {{ student.semester }}) &middot; {{ student.email }}
+        </div>
+    </div>
+    <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary btn-sm">Back to Students</a>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-semibold">Examination &amp; Booking History</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Examination</th>
+                    <th>Slot</th>
+                    <th>Examiner</th>
+                    <th>Status</th>
+                    <th>Marks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>#{{ b.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ b.exam_title }}</div>
+                        <div class="small text-muted">{{ b.course_code }}</div>
+                    </td>
+                    <td class="small">{{ b.slot_date }} {{ b.start_time }}-{{ b.end_time }} ({{ b.venue }})</td>
+                    <td>{{ b.examiner_name }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ b.status }}</span></td>
+                    <td>
+                        {% if b.total_marks is not none %}
+                            {{ b.total_marks }} / {{ b.max_marks }}
+                        {% else %}
+                            <span class="text-muted small">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No bookings for this student.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

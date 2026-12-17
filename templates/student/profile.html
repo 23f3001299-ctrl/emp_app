@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}My Profile - Student{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Edit Student Profile</div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Roll Number</label>
+                        <input type="text" class="form-control" value="{{ g.student_profile.roll_number }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" name="full_name" value="{{ g.account.full_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" value="{{ g.account.email }}" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-8">
+                            <label class="form-label">Program *</label>
+                            <input type="text" class="form-control" name="program" value="{{ g.student_profile.program }}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Semester *</label>
+                            <input type="number" class="form-control" name="semester" min="1" max="12" value="{{ g.student_profile.semester }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" class="form-control" name="phone" value="{{ g.student_profile.phone }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block title %}Students - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Registered Students</h1>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by name, roll number, ID, or program...">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Search</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Roll Number</th>
+                    <th>Program</th>
+                    <th>Bookings</th>
+                    <th class="text-end">Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ s.full_name }}</div>
+                        <div class="small text-muted">{{ s.email }}</div>
+                    </td>
+                    <td>{{ s.roll_number }}</td>
+                    <td>{{ s.program }} (Sem {{ s.semester }})</td>
+                    <td>{{ s.booking_count }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.student_detail', student_id=s.id) }}" class="btn btn-outline-secondary btn-sm">History</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No students found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

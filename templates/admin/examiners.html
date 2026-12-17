@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% block title %}Examiners - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Examiners</h1>
+    <a href="{{ url_for('admin.add_examiner') }}" class="btn btn-primary btn-sm">+ Add Examiner</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by name, ID, employee code, or department...">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select form-select-sm" name="status">
+            <option value="">All Statuses</option>
+            {% for st in ['Pending', 'Approved', 'Deactivated'] %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st else '' }}>{{ st }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Filter</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Examiner</th>
+                    <th>Employee Code</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ex in examiners %}
+                <tr>
+                    <td>{{ ex.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ ex.full_name }}</div>
+                        <div class="small text-muted">{{ ex.email }} &middot; {{ ex.phone }}</div>
+                    </td>
+                    <td>{{ ex.employee_code }}</td>
+                    <td>{{ ex.department }} ({{ ex.designation }})</td>
+                    <td>
+                        {% if ex.approval_status == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif ex.approval_status == 'Pending' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Deactivated</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if ex.approval_status != 'Approved' %}
+                        <form method="post" action="{{ url_for('admin.set_examiner_status', examiner_id=ex.id) }}" class="d-inline">
+                            <input type="hidden" name="approval_status" value="Approved">
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        {% endif %}
+                        {% if ex.approval_status != 'Deactivated' %}
+                        <form method="post" action="{{ url_for('admin.set_examiner_status', examiner_id=ex.id) }}" class="d-inline">
+                            <input type="hidden" name="approval_status" value="Deactivated">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No examiners found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

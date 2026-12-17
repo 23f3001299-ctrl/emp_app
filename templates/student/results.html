@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Published Results - Student{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Published Results &amp; Feedback</h1>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Date</th>
+                    <th>Examiner</th>
+                    <th>Score</th>
+                    <th>Remarks</th>
+                    <th class="text-end">Scorecard</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ r.exam_title }}</div>
+                        <div class="small text-muted">{{ r.course_code }} - {{ r.course_title }}</div>
+                    </td>
+                    <td class="small">{{ r.slot_date }} {{ r.start_time }}</td>
+                    <td>{{ r.examiner_name }}</td>
+                    <td class="fw-bold">{{ r.total_marks }} / {{ r.max_marks }}</td>
+                    <td class="small">{{ r.remarks or '-' }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('student.scorecard', booking_id=r.booking_id) }}" class="btn btn-outline-primary btn-sm">View</a>
+                        <a href="{{ url_for('student.download_scorecard', booking_id=r.booking_id) }}" class="btn btn-outline-secondary btn-sm">Download</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No published examination results available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

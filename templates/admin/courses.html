@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Courses - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Courses</h1>
+    <a href="{{ url_for('admin.create_course') }}" class="btn btn-primary btn-sm">+ Add Course</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Code</th>
+                    <th>Course Name</th>
+                    <th>Exams</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in courses %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td class="fw-semibold">{{ c.code }}</td>
+                    <td>
+                        <div>{{ c.title }}</div>
+                        {% if c.description %}
+                            <div class="small text-muted">{{ c.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ c.exam_count }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if c.status == 'Active' else 'bg-secondary' }}">{{ c.status }}</span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.edit_course', course_id=c.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                        <form method="post" action="{{ url_for('admin.delete_course', course_id=c.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No courses found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

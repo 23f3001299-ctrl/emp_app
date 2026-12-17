@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block title %}Home - Examination Management Portal{% endblock %}
+{% block content %}
+<div class="p-4 p-md-5 bg-white border rounded-3 mb-4">
+    <h1 class="h3 fw-bold mb-2">Examination Management Portal</h1>
+    <p class="text-muted mb-4">
+        A simple role-based portal for administrators, examiners, and students to coordinate examination schedules, slots, bookings, and rubric evaluations.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
+        <a href="{{ url_for('auth.register_student') }}" class="btn btn-outline-secondary">Register as Student</a>
+        <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-outline-secondary">Register as Examiner</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold">Administrator</h2>
+                <p class="small text-muted mb-0">
+                    Manage courses, examinations, timelines, rubrics, examiner approvals, rescheduling, and overall records.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold">Examiner</h2>
+                <p class="small text-muted mb-0">
+                    Create time slots during the creation window, view booked students, and submit rubric-based marks and remarks.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 fw-bold">Student</h2>
+                <p class="small text-muted mb-0">
+                    Search examinations, book available slots, manage bookings before deadlines, and view published scorecards.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

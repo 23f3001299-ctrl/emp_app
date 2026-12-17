@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block title %}My Examination Slots - Examiner{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">My Examination Slots</h1>
+    <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-primary btn-sm">+ Create Slot</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Examination</th>
+                    <th>Date &amp; Time</th>
+                    <th>Venue</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in slot_items %}
+                {% set sl = item.slot %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ sl.exam_title }}</div>
+                        <div class="small text-muted">{{ sl.course_code }} ({{ sl.exam_status }})</div>
+                    </td>
+                    <td>{{ sl.slot_date }}<br><span class="small text-muted">{{ sl.start_time }} - {{ sl.end_time }}</span></td>
+                    <td>{{ sl.venue }}</td>
+                    <td>{{ sl.active_bookings }} booked ({{ sl.available_seats }}/{{ sl.max_capacity }} open)</td>
+                    <td><span class="badge bg-secondary">{{ sl.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('examiner.booked_students', slot_id=sl.id) }}" class="btn btn-outline-primary btn-sm">Students</a>
+                        {% if item.modifiable %}
+                            <a href="{{ url_for('examiner.edit_slot', slot_id=sl.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                            {% if sl.active_bookings == 0 %}
+                            <form method="post" action="{{ url_for('examiner.delete_slot', slot_id=sl.id) }}" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">You have not created any examination slots yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

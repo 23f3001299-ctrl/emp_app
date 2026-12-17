@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block title %}Assigned Examinations - Examiner{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Assigned Examinations</h1>
+
+{% for item in exam_items %}
+{% set ex = item.exam %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+                <h2 class="h5 fw-semibold mb-1">{{ ex.course_code }} - {{ ex.title }}</h2>
+                <div class="small text-muted">
+                    {{ ex.exam_type }} &middot; {{ ex.duration_minutes }} mins &middot; Max Marks: {{ ex.max_marks }}
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-secondary">{{ ex.status }}</span>
+                {% if item.can_create_slot %}
+                    <a href="{{ url_for('examiner.create_slot', exam_id=ex.id) }}" class="btn btn-primary btn-sm">+ Add Slot</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="small text-muted mb-2">
+            Slot Creation: {{ ex.slot_creation_start|fmt_dt }} to {{ ex.slot_creation_end|fmt_dt }} |
+            Booking: {{ ex.booking_start|fmt_dt }} to {{ ex.booking_end|fmt_dt }}
+        </div>
+        {% if not item.can_create_slot %}
+            <div class="small text-muted">Note: {{ item.slot_reason }}</div>
+        {% endif %}
+
+        {% if item.rubrics %}
+        <div class="mt-3">
+            <div class="small fw-semibold mb-1">Rubric Criteria:</div>
+            <div class="d-flex flex-wrap gap-2">
+                {% for r in item.rubrics %}
+                    <span class="badge bg-light text-dark border">{{ r.criterion_name }} ({{ r.max_marks }} pts)</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="card"><div class="card-body text-muted">No examinations are currently assigned to you.</div></div>
+{% endfor %}
+{% endblock %}

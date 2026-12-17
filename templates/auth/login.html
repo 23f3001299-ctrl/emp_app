@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block title %}Sign In - EMP{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Sign In</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+                <hr>
+                <div class="d-flex justify-content-between small">
+                    <a href="{{ url_for('auth.register_student') }}">Student Registration</a>
+                    <a href="{{ url_for('auth.register_examiner') }}">Examiner Registration</a>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-body small text-muted">
+                <div class="fw-semibold text-dark mb-1">Demo Credentials</div>
+                <div>Admin: <code>admin</code> / <code>admin123</code></div>
+                <div>Examiner: <code>examiner1</code> / <code>examiner123</code></div>
+                <div>Student: <code>student1</code> / <code>student123</code></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

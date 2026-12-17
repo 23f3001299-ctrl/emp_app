@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Account Status - EMP{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 560px;">
+    <div class="card-body py-4">
+        <h1 class="h5 fw-bold mb-2">Examiner Account Status:
+            {% if profile and profile['approval_status'] == 'Pending' %}
+                <span class="badge bg-warning text-dark">Pending Approval</span>
+            {% else %}
+                <span class="badge bg-secondary">{{ profile['approval_status'] if profile else 'Unavailable' }}</span>
+            {% endif %}
+        </h1>
+        <p class="text-muted mb-3">
+            Your examiner registration has been recorded, but an Administrator must approve your profile before you can access assigned examinations, create slots, or evaluate students.
+        </p>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Sign Out</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

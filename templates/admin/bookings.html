@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% block title %}All Bookings - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">All Bookings</h1>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search by booking ID, student name, roll no, or exam...">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select form-select-sm" name="status">
+            <option value="">All Statuses</option>
+            {% for st in ['Booked', 'Cancelled', 'Completed'] %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st else '' }}>{{ st }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Filter</button>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Examination</th>
+                    <th>Slot</th>
+                    <th>Examiner</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>#{{ b.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ b.student_name }}</div>
+                        <div class="small text-muted">{{ b.roll_number }}</div>
+                    </td>
+                    <td>
+                        <div>{{ b.exam_title }}</div>
+                        <div class="small text-muted">{{ b.course_code }}</div>
+                    </td>
+                    <td class="small">{{ b.slot_date }} {{ b.start_time }}-{{ b.end_time }}</td>
+                    <td>{{ b.examiner_name }}</td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ b.status }}</span>
+                        {% if b.reschedule_note %}
+                            <div class="small text-muted">{{ b.reschedule_note }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.reschedule_booking', booking_id=b.id) }}" class="btn btn-outline-primary btn-sm">Reschedule / Reassign</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No bookings found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
